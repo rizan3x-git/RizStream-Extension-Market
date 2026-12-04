@@ -1,0 +1,36 @@
+name: Build Extension Catalog
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["config/**", "scripts/**", ".github/workflows/**"]
+  schedule:
+    - cron: "17 2 */3 * *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: extension-market-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/configure-pages@v5
+      - name: Build catalog
+        run: python scripts/build_catalog.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
